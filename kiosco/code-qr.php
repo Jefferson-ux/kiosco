@@ -49,13 +49,62 @@
       <div class="clock-time" id="clockTime" aria-live="off">--:-- --</div>
       <div class="clock-date" id="clockDate">&nbsp;</div>
 
-      <div id="response-container" aria-live="polite"></div><br><br>
-      <a class="form-link" href="code.php">
-        ¿Problemas con la cámara? Registrar manualmente
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6"/>
-        </svg>
-      </a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <div class="form-link-container">
+                <div id="response-container" aria-live="polite"></div>
+                <br>
+              <a class="form-link" href="kiosco.php">
+                            Registrar con lector de rostro
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6"/>
+                            </svg>
+              </a>
+              <a class="form-link" href="code.php">
+                ¿Problemas con la cámara? <br>Registrar manualmente
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </a>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
       <div class="brand">Control de Asistencia</div>
     </section>
