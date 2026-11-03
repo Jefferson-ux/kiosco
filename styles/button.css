@@ -1,0 +1,83 @@
+/* Barra de navegación fija en la parte inferior */
+.buttons {
+    --buttons-max-w: 420px; /* ancho máximo del grupo de botones */
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    /* La barra ocupa todo el ancho, pero el contenido se limita a --buttons-max-w */
+    padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    padding-inline: max(16px, calc((100% - var(--buttons-max-w)) / 2));
+
+    background: rgba(10, 14, 33, .85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--panel-edge);
+}
+
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--panel), #141a35);
+    border: 1px solid var(--panel-edge);
+    border-radius: 999px;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+
+    /* ===== ESTILO A (activo): el botón se ajusta a su contenido (svg + texto) ===== */
+    /* flex: none;
+    width: fit-content;
+    padding: 10px 14px; */
+
+    /* ===== ESTILO B: ancho fijo con mínimo y máximo ===== */
+    flex: 1 1 0;
+    min-width: 70px;
+    max-width: 130px;
+    padding: 12px 14px;
+}
+
+.button-link:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(61, 107, 255, .2);
+}
+
+.button-link:active { transform: scale(.97); }
+
+.button-link:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(61, 107, 255, .4);
+}
+
+/* Página actual */
+.button-link.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-color: transparent;
+}
+
+.button-link svg {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    color: var(--accent);
+    fill: currentColor;      /* Font Awesome: relleno del color del texto */
+}
+
+/* CAM (trazo): nunca se rellena */
+.button-link svg[fill="none"] {
+    fill: none;
+}
+
+/* Página activa: todo en blanco */
+.button-link.active svg { color: #fff; }

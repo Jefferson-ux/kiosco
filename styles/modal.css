@@ -1,0 +1,31 @@
+.modal {
+    margin: auto;
+    width: min(90%, 400px);
+    padding: 26px;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--panel), #141a35);
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius);
+}
+
+.modal::backdrop { background: rgba(9, 12, 28, .8); }
+.modal h2 { font-size: 1.15rem; margin-bottom: 10px; }
+.modal p { color: var(--ink-dim); line-height: 1.4; }
+.modal_actions { display: flex; gap: 12px; margin-top: 22px; }
+
+.modal_btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--panel-edge);
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+}
+
+.modal_btn--yes {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border: none;
+}

@@ -1,0 +1,31 @@
+.clock-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px clamp(6px, 3vw, 18px);
+    text-align: right;
+}
+
+.clock-time {
+    font-size: clamp(4rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+    margin-top: 10px;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    color: var(--ink-dim);
+    text-transform: capitalize;
+}
+
+@media (max-width: 900px) {
+    .clock-panel {
+        text-align: center;
+        order: -1; /* en móvil el reloj va arriba */
+        padding: 4px 8px 0;
+    }
+}

@@ -10,6 +10,9 @@
     --ok: #2fce8f;
     --warn: #ff6767;
     --radius: 22px;
+
+    --page-pad: clamp(0px, 4vw, 40px);
+    --buttons-h: 76px; /* alto reservado para la barra inferior */
 }
 
 * {
@@ -32,69 +35,9 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: clamp(16px, 4vw, 40px);
+    padding: var(--page-pad);
+    padding-bottom: calc(var(--page-pad) + var(--buttons-h));
     overflow: hidden;
-}
-
-.stage {
-    width: 100%;
-    margin: auto;
-    max-width: 920px;
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: clamp(14px, 2.5vw, 26px);
-}
-
-@media (max-width:720px) {
-    .stage {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* ---------- Panel reloj ---------- */
-.clock-panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: clamp(20px, 4vw, 10px) clamp(6px, 3vw, 18px);
-    text-align: right;
-}
-
-@media (max-width:720px) {
-    .clock-panel {
-        text-align: center;
-        order: -1;
-        padding: 4px 8px 0;
-    }
-}
-
-.clock-time {
-    font-size: clamp(2.6rem, 8vw, 4rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -.01em;
-    font-variant-numeric: tabular-nums;
-}
-
-.clock-date {
-    margin-top: 10px;
-    font-size: clamp(.9rem, 2vw, 1.05rem);
-    color: var(--ink-dim);
-    text-transform: capitalize;
-}
-
-.brand {
-    margin-top: auto;
-    padding-top: 28px;
-    font-size: .78rem;
-    color: var(--ink-dim);
-    letter-spacing: .04em;
-}
-
-@media (max-width:720px) {
-    .brand {
-        padding-top: 16px;
-    }
 }
 
 .sr-only {

@@ -1,0 +1,79 @@
+/* Tarjeta base reutilizada por form, cámara y QR */
+.panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: 100%;
+    background: linear-gradient(160deg, var(--panel), #141a35);
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius);
+    min-height: clamp(260px, 46vh, 420px);
+}
+
+/* Área interna (donde va el video o los campos) */
+.panel-view {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #232c53 0%, #161c38 75%);
+}
+
+/* Área de cámara (facial y QR): mismo tamaño siempre */
+.panel-view.cam-view,
+.panel-view.qr-view {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 60vh;
+}
+
+/* Íconos de reposo */
+.cam-placeholder,
+.qr-placeholder {
+    width: 88px;
+    height: 88px;
+    opacity: .55;
+}
+
+.cam-placeholder svg,
+.qr-placeholder svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Video compartido por cámara y QR */
+video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+/* Botón principal */
+.start-btn {
+    border: none;
+    width: 100%;
+    padding: 18px 20px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    cursor: pointer;
+    transition: filter .15s ease, transform .1s ease;
+}
+
+.start-btn:hover { filter: brightness(1.08); }
+.start-btn:active { transform: scale(.99); }
+.start-btn:disabled { filter: grayscale(.4) brightness(.75); cursor: not-allowed; }
+
+
+@media (min-width: 1200px) {
+    .panel-view.cam-view,
+    .panel-view.qr-view { aspect-ratio: 1 / 1; max-height: 520px; }
+}

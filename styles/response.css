@@ -1,0 +1,84 @@
+/* ---------- Colores por estado ---------- */
+.state-success { --state: var(--ok); }
+.state-warn    { --state: #6cff47; }
+.state-error   { --state: var(--warn); }
+
+/* ---------- Orden dentro de .clock-panel ---------- */
+.response_icon-box { order: -1; }   /* arriba del reloj */
+.clock-time        { order: 0; }
+.clock-date        { order: 1; }
+.response_text     { order: 2; }    /* debajo de la fecha */
+
+/* ---------- Visibilidad compartida ---------- */
+.response {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s ease, visibility .2s;
+}
+
+.response.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ---------- Ícono ---------- */
+.response_icon-box {
+    display: flex;
+    justify-content: flex-end;
+    height: 56px;              /* reserva el espacio: el reloj no salta */
+    margin-bottom: 10px;
+}
+
+.response_icon {
+    width: 56px;
+    height: 56px;
+    color: var(--state, var(--ink-dim));
+}
+
+.response_icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+.response_icon--error { display: none; }
+.response.state-error .response_icon--ok { display: none; }
+.response.state-error .response_icon--error { display: block; }
+
+/* ---------- Texto ---------- */
+.response_text {
+    min-height: 64px;          /* reserva el espacio */
+    margin-top: 14px;
+}
+
+.response_message {
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--state, var(--ink));
+}
+
+.response_employee { 
+    margin-top: 4px;
+    font-size: 1.7rem;
+    color: #ffffff;
+    font-weight: 900;
+}
+.response_employee:empty { display: none; }
+
+@media (max-width: 900px) {
+    .response_icon-box { justify-content: center; }
+    .response_text { text-align: center; }
+}
+
+/* ---------- Reloj y panel reaccionan al estado ---------- */
+.clock-time, .clock-date { transition: color .25s ease; }
+.clock-time[class*="state-"],
+.clock-date[class*="state-"] { color: var(--state); }
+
+.panel {
+    outline: 3px solid transparent;
+    outline-offset: 4px;
+    transition: outline-color .25s ease;
+}
+.panel[class*="state-"] { outline-color: var(--state); }
+
+@media (prefers-reduced-motion: reduce) {
+    .response, .clock-time, .clock-date .panel { transition: none; }
+}
