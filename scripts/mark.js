@@ -2,7 +2,7 @@
     CONFIGURACIÓN
     ========================================================= */
 const CONFIG = {
-  API_URL: "/backend/mark_attendance.php",
+  API_URL: "../backend/mark_attendance.php",
 
   TEXTS: {
     loading: "Registrando…",

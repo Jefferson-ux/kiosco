@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/config.php';
+
 session_start();
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -20,17 +22,31 @@ session_write_close();
 
 $input = json_decode(file_get_contents('php://input'), true);
 
+if (json_last_error() !== JSON_ERROR_NONE || !is_array($input)) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "JSON inválido"]);
+    exit;
+}
+
 $descriptor = $input['face_descriptor'] ?? null;
 $request_id = $input['request_id'] ?? null;
 
-if (!$request_id || !is_array($descriptor) || count($descriptor) !== 128) {
+if (!is_string($request_id) || trim($request_id) === '' ||
+    !is_array($descriptor) || count($descriptor) !== 128) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Parámetros incompletos o descriptor inválido"]);
     exit;
 }
 
-$config = require __DIR__ . '/config.php';
-$external_api_url = $config['api_base_url'] . '/attendance/mark-by-face';
+foreach ($descriptor as $value) {
+    if (!is_numeric($value) || !is_finite((float) $value)) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "message" => "Parámetros incompletos o descriptor inválido"]);
+        exit;
+    }
+}
+
+$external_api_url = API_BASE_URL . '/attendance/mark-by-face';
 
 $data = [
     "face_descriptor" => $descriptor,
@@ -51,16 +67,17 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
 
 $response   = curl_exec($ch);
 $http_code  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$curl_error = curl_error($ch);
+$curl_error = curl_errno($ch);
 curl_close($ch);
 
-if ($curl_error) {
+if ($curl_error || $response === false) {
     http_response_code(502);
     echo json_encode(["success" => false, "message" => "Error de conexión con el servidor de la API"]);
     exit;
 }
 
-if (json_decode($response) === null) {
+$apiResponse = json_decode($response);
+if (json_last_error() !== JSON_ERROR_NONE || !is_object($apiResponse)) {
     http_response_code(502);
     echo json_encode(["success" => false, "message" => "Respuesta inválida del servidor de la API"]);
     exit;

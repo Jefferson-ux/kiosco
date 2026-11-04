@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/config.php';
+
 session_start();
 
 // Configurar cabeceras para aceptar y devolver JSON
@@ -25,20 +27,27 @@ session_write_close();
 $inputJSON = file_get_contents('php://input');
 $input = json_decode($inputJSON, true);
 
+if (json_last_error() !== JSON_ERROR_NONE || !is_array($input)) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "JSON inválido"]);
+    exit;
+}
+
 $employee_code = $input['employee_code'] ?? null;
 $type = $input['type'] ?? null;
 $request_id = $input['request_id'] ?? null;
 
 // Validar parámetros requeridos
-if (!$employee_code || !$request_id) {
+if (!is_string($employee_code) || trim($employee_code) === '' ||
+    !is_string($request_id) || trim($request_id) === '' ||
+    ($type !== null && (!is_string($type) || trim($type) === ''))) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Parámetros incompletos"]);
     exit;
 }
 
 // URL de la API externa de destino
-$config = require __DIR__ . '/config.php';
-$external_api_url = $config['api_base_url'] . '/attendance/mark';
+$external_api_url = API_BASE_URL . '/attendance/mark';
 
 // Preparar los datos a enviar a la API
 $data = [
@@ -52,6 +61,8 @@ $ch = curl_init($external_api_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+curl_setopt($ch, CURLOPT_TIMEOUT, 10);
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
     "Content-Type: application/json",
     "Accept: application/json",
@@ -61,13 +72,20 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
 // Ejecutar la petición
 $response = curl_exec($ch);
 $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$curl_error = curl_error($ch);
+$curl_error = curl_errno($ch);
 curl_close($ch);
 
 // Manejar errores de conexión cURL
-if ($curl_error) {
+if ($curl_error || $response === false) {
     http_response_code(502);
     echo json_encode(["success" => false, "message" => "Error de conexión con el servidor de la API"]);
+    exit;
+}
+
+$apiResponse = json_decode($response);
+if (json_last_error() !== JSON_ERROR_NONE || !is_object($apiResponse)) {
+    http_response_code(502);
+    echo json_encode(["success" => false, "message" => "Respuesta inválida del servidor de la API"]);
     exit;
 }
 

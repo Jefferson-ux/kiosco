@@ -1,6 +1,7 @@
 const CONFIG = {
-  API_URL: "/backend/mark_face.php",
+  API_URL: "../backend/mark_face.php",
   FRAMES_TO_CONFIRM: 6,
+  DESCRIPTOR_MAX_ATTEMPTS: 18,
   DETECTION_INTERVAL: 180,
   FACEAPI_SCRIPT:
     "https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js",
@@ -12,6 +13,7 @@ const CONFIG = {
     preparing: "Preparando cámara…",
     loadingModels: "Cargando reconocimiento facial…",
     searching: "Buscando rostro…",
+    confirming: "Confirmando rostro",
     sending: "Identificando…",
     noCamera: "No se pudo acceder a la cámara. Revisa los permisos del navegador.",
     noModels: "No se pudo cargar el modelo facial",
@@ -193,27 +195,49 @@ async function runDetectionLoop() {
 
 /* ---------- DESCRIPTOR + ENVÍO ---------- */
 async function identifyAndMark() {
-  camStatusText.textContent = CONFIG.TEXTS.sending;
+  camStatusText.textContent = CONFIG.TEXTS.confirming;
   startBtn.disabled = true;
 
   try {
     // Mismo detector que usa enroll_test.html, para que los descriptores sean comparables
-    const det = await faceapi
-      .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
-      .withFaceLandmarks()
-      .withFaceDescriptor();
+    let confirmedDetections = 0;
+    let descriptor = null;
 
-    flash?.classList.add("fire");
-    setTimeout(() => flash?.classList.remove("fire"), 350);
+    for (let attempt = 0; attempt < CONFIG.DESCRIPTOR_MAX_ATTEMPTS; attempt++) {
+      const det = await faceapi
+        .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (det) {
+        confirmedDetections++;
+        descriptor = Array.from(det.descriptor);
+      } else {
+        confirmedDetections = 0;
+        descriptor = null;
+      }
+
+      camStatusText.textContent =
+        `${CONFIG.TEXTS.confirming} (${confirmedDetections}/${CONFIG.FRAMES_TO_CONFIRM})`;
+
+      if (confirmedDetections >= CONFIG.FRAMES_TO_CONFIRM) break;
+      if (attempt + 1 < CONFIG.DESCRIPTOR_MAX_ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, CONFIG.DETECTION_INTERVAL));
+      }
+    }
 
     stopCamera();
 
-    if (!det) {
+    if (!descriptor || confirmedDetections < CONFIG.FRAMES_TO_CONFIRM) {
       showResponse({ ok: false, message: CONFIG.TEXTS.noDescriptor });
       return;
     }
 
-    const { res, body } = await markByFace(Array.from(det.descriptor));
+    flash?.classList.add("fire");
+    setTimeout(() => flash?.classList.remove("fire"), 350);
+    camStatusText.textContent = CONFIG.TEXTS.sending;
+
+    const { res, body } = await markByFace(descriptor);
 
     if (res.ok && body?.success) {
       showResponse({ ok: true, message: body.message, data: body.data });
