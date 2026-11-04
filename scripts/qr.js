@@ -1,8 +1,7 @@
 /* =========================================================
-    CONFIGURACIÓN: lo único que normalmente debes editar
+    CONFIGURACIÓN
     ========================================================= */
 const CONFIG = {
-  // ----- API (Apunta a tu archivo PHP intermediario) -----
   API_URL: "/backend/mark_attendance.php",
 
   // ----- Lector QR -----
@@ -29,14 +28,7 @@ const CONFIG = {
     internalError: "Error interno de la página. Revisa la consola (F12).",
     genericError: (status) =>
       `Error ${status}: no se pudo registrar la marcación.`,
-    conditionLabel: "Condición",
-    completed: "Completado",
-    incomplete: "Incompleto",
   },
-
-
-  getCondition: (attendance) => attendance?.punctuality?.status,
-  INCOMPLETE_VALUE: "incomplete",
 
   onScan: (code) => registerCode(code),
 };
@@ -53,9 +45,6 @@ const statusEl = document.getElementById("status");
 const toggleBtn = document.getElementById("toggleBtn");
 const resultBox = document.getElementById("result");
 const resultText = document.getElementById("resultText");
-// const typeSelect = document.getElementById("type_select");
-const container = document.getElementById("response-container");
-const template = document.getElementById("response-template");
 
 let stream = null;
 let scanning = false;
@@ -78,7 +67,7 @@ async function startScanner() {
   toggleBtn.disabled = true;
   toggleBtn.textContent = CONFIG.TEXTS.starting;
   resultBox.classList.remove("show");
-  container.replaceChildren();
+  hideResponse();
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -197,8 +186,10 @@ function handleResult(rawText) {
 }
 
 /* =========================================================
-    UTILIDADES
+    ENVÍO AL BACKEND (PHP)
     ========================================================= */
+let pending = null;
+
 function uuid() {
   if (crypto.randomUUID) return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -207,22 +198,8 @@ function uuid() {
   });
 }
 
-function formatDateTime(iso) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleString(CONFIG.LOCALE, {
-    timeZone: CONFIG.TIMEZONE,
-    dateStyle: "short",
-    timeStyle: "medium",
-  });
-}
-
-/* =========================================================
-    ENVÍO AL BACKEND (PHP)
-    ========================================================= */
-let pending = null;
-
 function requestIdFor(code) {
-  if (!(pending && pending.code === code )) {
+  if (!(pending && pending.code === code)) {
     pending = { code, id: uuid() };
   }
   return pending.id;
@@ -239,7 +216,6 @@ async function markAttendance(employeeCode) {
       },
       body: JSON.stringify({
         employee_code: employeeCode,
-        // type: type,
         request_id: requestIdFor(employeeCode),
       }),
     });
@@ -257,8 +233,6 @@ async function markAttendance(employeeCode) {
 }
 
 async function registerCode(code) {
-  // const type = typeSelect.value;
-
   toggleBtn.disabled = true;
   toggleBtn.textContent = CONFIG.TEXTS.loading;
 
@@ -267,7 +241,7 @@ async function registerCode(code) {
     pending = null;
 
     if (res.ok && body?.success) {
-      showResponse({ ok: true, message: body.message, data: body.data});
+      showResponse({ ok: true, message: body.message, data: body.data });
     } else {
       showResponse({
         ok: false,

@@ -56,7 +56,7 @@
 
 <?php $active = 'cam'; include 'components/buttons.php'; ?>
 
-<script src="./../scripts/script.js"></script>
+<script src="./../scripts/face.js"></script>
 <script src="./../scripts/clock.js"></script>
 <script src="./../scripts/response.js"></script>
 </body>

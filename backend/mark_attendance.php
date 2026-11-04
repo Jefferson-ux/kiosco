@@ -19,6 +19,7 @@ if (!isset($_SESSION["token"]) || empty($_SESSION["token"])) {
 }
 
 $token = $_SESSION["token"];
+session_write_close();
 
 // Obtener el cuerpo de la petición enviada por JavaScript
 $inputJSON = file_get_contents('php://input');
@@ -36,7 +37,8 @@ if (!$employee_code || !$request_id) {
 }
 
 // URL de la API externa de destino
-$external_api_url = "http://127.0.0.1:8000/api/v1/attendance/mark";
+$config = require __DIR__ . '/config.php';
+$external_api_url = $config['api_base_url'] . '/attendance/mark';
 
 // Preparar los datos a enviar a la API
 $data = [
