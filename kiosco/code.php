@@ -1,6 +1,7 @@
 <?php require __DIR__ . "/../backend/auth.php"; ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,10 +15,11 @@
     <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
 </head>
+
 <body>
 
     <main class="stage">
-
+        <?php include 'components/exit-button.php'; ?>
         <form id="formulario" class="panel" autocomplete="off">
             <div class="panel-view form-view">
                 <div class="form-head">
@@ -27,7 +29,7 @@
                 <div class="field">
                     <label for="employee_code_input">Código de empleado</label>
                     <input id="employee_code_input" type="text" placeholder="EMP-00000"
-                           inputmode="text" autofocus required>
+                        inputmode="text" autofocus required>
                 </div>
             </div>
             <button type="button" id="submitBtn" class="start-btn">Registrar</button>
@@ -52,10 +54,12 @@
         </form>
     </dialog>
 
-    <?php $active = 'form'; include 'components/buttons.php'; ?>
+    <?php $active = 'form';
+    include 'components/buttons.php'; ?>
 
     <script src="./../scripts/mark.js"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>
 </body>
+
 </html>

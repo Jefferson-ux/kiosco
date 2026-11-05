@@ -1,6 +1,7 @@
 /* Barra de navegación fija en la parte inferior */
 .buttons {
-    --buttons-max-w: 420px; /* ancho máximo del grupo de botones */
+    --buttons-max-w: 420px;
+    /* ancho máximo del grupo de botones */
 
     position: fixed;
     left: 0;
@@ -52,7 +53,9 @@
     box-shadow: 0 0 0 3px rgba(61, 107, 255, .2);
 }
 
-.button-link:active { transform: scale(.97); }
+.button-link:active {
+    transform: scale(.97);
+}
 
 .button-link:focus-visible {
     outline: none;
@@ -71,7 +74,8 @@
     height: 30px;
     flex: none;
     color: var(--accent);
-    fill: currentColor;      /* Font Awesome: relleno del color del texto */
+    fill: currentColor;
+    /* Font Awesome: relleno del color del texto */
 }
 
 /* CAM (trazo): nunca se rellena */
@@ -80,4 +84,14 @@
 }
 
 /* Página activa: todo en blanco */
-.button-link.active svg { color: #fff; }
+.button-link.active svg {
+    color: #fff;
+}
+
+
+.exit-button {
+    position: fixed;
+    right: 16px;
+    top: 16px;
+    width: 86px;
+}
