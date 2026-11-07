@@ -27,6 +27,32 @@ canvas.overlay {
 
 .cam-status.show { display: inline-flex; }
 
+/* Código del empleado reconocido */
+.employee-code-result {
+    display: none;
+    padding: 18px 20px;
+    border-top: 1px solid var(--panel-edge);
+}
+
+.employee-code-result.show { display: block; }
+
+.employee-code-result small {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .75rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+}
+
+.employee-code-result output {
+    display: block;
+    word-break: break-all;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ok);
+}
+
 .dot {
     width: 7px;
     height: 7px;
@@ -89,4 +115,19 @@ canvas.overlay {
 @media (prefers-reduced-motion: reduce) {
     .dot.searching,
     .cam-flash.fire { animation: none; }
+}
+
+@media (max-width: 750px) {
+    .employee-code-result.show {
+        position: absolute;
+        z-index: 4;
+        right: 16px;
+        bottom: calc(164px + env(safe-area-inset-bottom, 0px));
+        left: 16px;
+        padding: 14px 16px;
+        background: rgba(10, 14, 33, .88);
+        border: 1px solid var(--panel-edge);
+        border-radius: 14px;
+        text-align: center;
+    }
 }

@@ -7,12 +7,36 @@ unset($_SESSION['error']);
         <?= htmlspecialchars($logoutError, ENT_QUOTES, 'UTF-8') ?>
     </div>
 <?php endif; ?>
-<form method="post" action="../backend/logout.php" style="display: contents">
-    <input type="hidden" name="return_to"
-        value="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : ''), ENT_QUOTES, 'UTF-8') ?>">
-    <button type="submit" class="button-link exit-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-            <path d="M224 160C241.7 160 256 145.7 256 128C256 110.3 241.7 96 224 96L160 96C107 96 64 139 64 192L64 448C64 501 107 544 160 544L224 544C241.7 544 256 529.7 256 512C256 494.3 241.7 480 224 480L160 480C142.3 480 128 465.7 128 448L128 192C128 174.3 142.3 160 160 160L224 160zM566.6 342.6C579.1 330.1 579.1 309.8 566.6 297.3L438.6 169.3C426.1 156.8 405.8 156.8 393.3 169.3C380.8 181.8 380.8 202.1 393.3 214.6L466.7 288L256 288C238.3 288 224 302.3 224 320C224 337.7 238.3 352 256 352L466.7 352L393.3 425.4C380.8 437.9 380.8 458.2 393.3 470.7C405.8 483.2 426.1 483.2 438.6 470.7L566.6 342.7z" />
-        </svg>
-    </button>
-</form>
+<button type="button" class="button-link exit-button" id="logout-trigger"
+    aria-label="Cerrar sesión" data-tooltip="Cerrar sesión" aria-haspopup="dialog">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+        <path d="M569 337C578.4 327.6 578.4 312.4 569 303.1L425 159C418.1 152.1 407.8 150.1 398.8 153.8C389.8 157.5 384 166.3 384 176L384 256L272 256C245.5 256 224 277.5 224 304L224 336C224 362.5 245.5 384 272 384L384 384L384 464C384 473.7 389.8 482.5 398.8 486.2C407.8 489.9 418.1 487.9 425 481L569 337zM224 160C241.7 160 256 145.7 256 128C256 110.3 241.7 96 224 96L160 96C107 96 64 139 64 192L64 448C64 501 107 544 160 544L224 544C241.7 544 256 529.7 256 512C256 494.3 241.7 480 224 480L160 480C142.3 480 128 465.7 128 448L128 192C128 174.3 142.3 160 160 160L224 160z"/>
+    </svg>
+</button>
+
+<dialog class="modal" id="logout-modal" aria-labelledby="logout-modal-title">
+    <form method="post" action="../backend/logout.php">
+        <input type="hidden" name="return_to"
+            value="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : ''), ENT_QUOTES, 'UTF-8') ?>">
+        <h2 id="logout-modal-title">¿Deseas cerrar sesión?</h2>
+        <p>Confirma si quieres salir de tu cuenta.</p>
+        <div class="modal_actions">
+            <button type="button" class="modal_btn" id="logout-cancel">Cancelar</button>
+            <button type="submit" class="modal_btn modal_btn--yes">Sí, salir</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    (() => {
+        const trigger = document.getElementById("logout-trigger");
+        const modal = document.getElementById("logout-modal");
+        const cancel = document.getElementById("logout-cancel");
+
+        trigger?.addEventListener("click", () => modal?.showModal());
+        cancel?.addEventListener("click", () => modal?.close());
+        modal?.addEventListener("click", (event) => {
+            if (event.target === modal) modal.close();
+        });
+    })();
+</script>

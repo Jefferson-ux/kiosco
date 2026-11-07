@@ -7,7 +7,7 @@
 }
 
 .clock-time {
-    font-size: clamp(4rem, 6vw, 5rem);
+    font-size: clamp(2.5rem, 6vw, 5rem);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -.01em;
@@ -17,15 +17,37 @@
 
 .clock-date {
     margin-top: 10px;
-    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-size: clamp(1rem, 2vw, 1.6rem);
     color: var(--ink-dim);
     text-transform: capitalize;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 750px) {
     .clock-panel {
         text-align: center;
         order: -1; /* en móvil el reloj va arriba */
         padding: 4px 8px 0;
+    }
+}
+
+@media (max-width: 750px) {
+    body:has(#formulario) .clock-time {
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    body:has(#formulario) .clock-date {
+        margin-top: 2px;
+        font-size: clamp(.8rem, 2.5vw, .95rem);
+    }
+
+    body:has(.cam-view) .clock-time,
+    body:has(.qr-view) .clock-time {
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    body:has(.cam-view) .clock-date,
+    body:has(.qr-view) .clock-date {
+        margin-top: 2px;
+        font-size: clamp(.8rem, 2.5vw, .95rem);
     }
 }

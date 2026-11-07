@@ -14,8 +14,9 @@
     <link rel="stylesheet" href="./../styles/layout.css">
     <link rel="stylesheet" href="./../styles/clock.css">
     <link rel="stylesheet" href="./../styles/panel.css">
-    <link rel="stylesheet" href="./../styles/camera.css">
+    <link rel="stylesheet" href="./../styles/camera.css?v=<?= filemtime(__DIR__ . '/../styles/camera.css') ?>">
     <link rel="stylesheet" href="./../styles/response.css">
+    <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
 </head>
 <body>
@@ -41,6 +42,10 @@
                 <p id="resultTime"></p>
             </div>
         </div>
+        <div class="employee-code-result" id="employeeCodeResult" role="status" aria-live="polite">
+            <small>Código del empleado</small>
+            <output id="employeeCodeValue"></output>
+        </div>
         <button class="start-btn" id="startBtn" type="button">Presiona para iniciar</button>
     </section>
 
@@ -56,7 +61,7 @@
 
 <?php $active = 'cam'; include 'components/buttons.php'; ?>
 
-<script src="./../scripts/face.js"></script>
+<script src="./../scripts/face.js?v=<?= filemtime(__DIR__ . '/../scripts/face.js') ?>"></script>
 <script src="./../scripts/clock.js"></script>
 <script src="./../scripts/response.js"></script>
 </body>

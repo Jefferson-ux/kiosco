@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="./../styles/panel.css">
     <link rel="stylesheet" href="./../styles/qr.css">
     <link rel="stylesheet" href="./../styles/response.css">
+    <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
 </head>
 <body>

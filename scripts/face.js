@@ -10,6 +10,7 @@ const CONFIG = {
   TEXTS: {
     start: "Presiona para iniciar",
     cancel: "Cancelar",
+    finish: "Finalizar",
     preparing: "Preparando cámara…",
     loadingModels: "Cargando reconocimiento facial…",
     searching: "Buscando rostro…",
@@ -33,6 +34,8 @@ const camStatus = document.getElementById("camStatus");
 const camDot = document.getElementById("camDot");
 const camStatusText = document.getElementById("camStatusText");
 const flash = document.getElementById("flash");
+const employeeCodeValue = document.getElementById("employeeCodeValue");
+const employeeCodeResult = document.getElementById("employeeCodeResult");
 
 let stream = null;
 let modelsReady = false;
@@ -77,6 +80,8 @@ startBtn.onclick = startSession;
 
 async function startSession() {
   hideResponse();
+  employeeCodeResult.classList.remove("show");
+  employeeCodeValue.textContent = "";
   startBtn.disabled = true;
   startBtn.textContent = CONFIG.TEXTS.preparing;
 
@@ -132,6 +137,27 @@ function resetButton() {
   startBtn.disabled = false;
   startBtn.textContent = CONFIG.TEXTS.start;
   startBtn.onclick = startSession;
+}
+
+function findEmployeeCode(value) {
+  if (!value || typeof value !== "object") return null;
+
+  if ("employee_code" in value) {
+    const code = value.employee_code;
+    if (
+      (typeof code === "string" && code.trim()) ||
+      typeof code === "number"
+    ) {
+      return String(code);
+    }
+  }
+
+  for (const nestedValue of Object.values(value)) {
+    const code = findEmployeeCode(nestedValue);
+    if (code !== null) return code;
+  }
+
+  return null;
 }
 
 function stopCamera() {
@@ -226,9 +252,8 @@ async function identifyAndMark() {
       }
     }
 
-    stopCamera();
-
     if (!descriptor || confirmedDetections < CONFIG.FRAMES_TO_CONFIRM) {
+      camStatus.classList.remove("show");
       showResponse({ ok: false, message: CONFIG.TEXTS.noDescriptor });
       return;
     }
@@ -238,10 +263,17 @@ async function identifyAndMark() {
     camStatusText.textContent = CONFIG.TEXTS.sending;
 
     const { res, body } = await markByFace(descriptor);
+    const employeeCode = findEmployeeCode(body);
+    if (employeeCode !== null) {
+      employeeCodeValue.textContent = employeeCode;
+      employeeCodeResult.classList.add("show");
+    }
 
     if (res.ok && body?.success) {
+      camStatus.classList.remove("show");
       showResponse({ ok: true, message: body.message, data: body.data });
     } else {
+      camStatus.classList.remove("show");
       showResponse({
         ok: false,
         message: body?.message ?? CONFIG.TEXTS.genericError(res.status),
@@ -249,13 +281,15 @@ async function identifyAndMark() {
     }
   } catch (err) {
     console.error(err);
-    stopCamera();
+    camStatus.classList.remove("show");
     showResponse({
       ok: false,
       message: err.message === "NETWORK" ? CONFIG.TEXTS.networkError : CONFIG.TEXTS.internalError,
     });
   } finally {
-    resetButton();
+    startBtn.disabled = false;
+    startBtn.textContent = CONFIG.TEXTS.finish;
+    startBtn.onclick = cancelSession;
   }
 }
 
@@ -284,5 +318,5 @@ async function markByFace(descriptor) {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && detecting) cancelSession();
+  if (document.hidden && stream) cancelSession();
 });

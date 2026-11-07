@@ -62,7 +62,7 @@
 }
 .response_employee:empty { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 750px) {
     .response_icon-box { justify-content: center; }
     .response_text { text-align: center; }
 }
