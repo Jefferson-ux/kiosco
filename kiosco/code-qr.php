@@ -16,7 +16,7 @@
 <body>
 
     <main class="stage">
-
+        <?php include 'components/exit-button.php'; ?>
         <section class="panel qr-panel" aria-label="Lector de código QR">
             <div class="panel-view qr-view">
                 <div class="qr-placeholder" id="placeholder" aria-hidden="true">

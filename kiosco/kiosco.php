@@ -21,7 +21,7 @@
 <body>
 
 <main class="stage">
-
+    <?php include 'components/exit-button.php'; ?>
     <section class="panel" aria-label="Captura facial">
         <div class="panel-view cam-view" id="camView">
             <div class="cam-placeholder" id="camPlaceholder" aria-hidden="true">

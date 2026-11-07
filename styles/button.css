@@ -95,3 +95,22 @@
     top: 16px;
     width: 86px;
 }
+
+button.exit-button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.logout-error {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 11;
+    max-width: calc(100vw - 130px);
+    padding: 12px 16px;
+    color: var(--warn);
+    background: rgba(255, 103, 103, .1);
+    border: 1px solid rgba(255, 103, 103, .4);
+    border-radius: 12px;
+}
