@@ -11,6 +11,8 @@
     <title>Iniciar Sesión</title>
     <link rel="stylesheet" href="styles/global.css">
     <link rel="stylesheet" href="styles/auth.css">
+    <link rel="icon" href="./public/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
 </head>
 <body class="auth-page">
     <form class="auth-form" action="backend/login.php" method="POST">
@@ -34,5 +36,6 @@
 
         <input type="submit" value="Entrar">
     </form>
+    <script src="/scripts/pwa/register.js"></script>
 </body>
 </html>

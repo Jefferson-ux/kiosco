@@ -1,0 +1,1 @@
+importScripts('/scripts/pwa/sw-core.js');

@@ -1,3 +1,13 @@
 <Files ".env">
     Require all denied
 </Files>
+
+# Que el manifest y el SW tengan el tipo correcto
+AddType application/manifest+json .webmanifest
+AddType application/manifest+json .json
+
+# El sw.js nunca debe quedar cacheado por el navegador
+<Files "sw.js">
+  Header set Service-Worker-Allowed "/"
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</Files>

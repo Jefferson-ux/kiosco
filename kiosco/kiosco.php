@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="./../styles/response.css">
     <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
+    <link rel="icon" href="../public/favicon.svg">
+    <link rel="manifest" href="../manifest.json">
 </head>
 <body>
 
@@ -57,12 +59,13 @@
 
 </main>
 
-<div id="liveRegion" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="liveRegion" class="sr-only" role="status" aria-live="polite"></div>
 
-<?php $active = 'cam'; include 'components/buttons.php'; ?>
+    <?php $active = 'cam'; include 'components/buttons.php'; ?>
 
-<script src="./../scripts/face.js?v=<?= filemtime(__DIR__ . '/../scripts/face.js') ?>"></script>
-<script src="./../scripts/clock.js"></script>
-<script src="./../scripts/response.js"></script>
+    <script src="./../scripts/face.js?v=<?= filemtime(__DIR__ . '/../scripts/face.js') ?>"></script>
+    <script src="./../scripts/clock.js"></script>
+    <script src="./../scripts/response.js"></script>
+    <script src="../scripts/pwa/register.js"></script>
 </body>
 </html>

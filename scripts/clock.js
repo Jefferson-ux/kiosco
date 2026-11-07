@@ -4,7 +4,7 @@
 const TZ = "America/Lima";
 
 // Pantalla grande (desktop): muestra segundos y fecha completa
-const bigScreen = window.matchMedia("(min-width: 1200px)");
+const bigScreen = window.matchMedia("(min-width: 1280px)");
 
 const MESES_CORTOS = [
   "Ene", "Feb", "Mar", "Abr", "May", "Jun",

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="./../styles/response.css">
     <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
+    <link rel="icon" href="../public/favicon.svg">
 </head>
 <body>
 
@@ -55,5 +56,6 @@
     <script src="./../scripts/qr.js"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>
+    <script src="../scripts/pwa/register.js"></script>
 </body>
 </html>
