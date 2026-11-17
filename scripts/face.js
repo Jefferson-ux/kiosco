@@ -1,8 +1,9 @@
 const CONFIG = {
   API_URL: "../backend/mark_face.php",
-  FRAMES_TO_CONFIRM: 6,
+  FRAMES_TO_RECOGNIZE: 5,
+  DESCRIPTOR_FRAMES_TO_CONFIRM: 3,
   DESCRIPTOR_MAX_ATTEMPTS: 18,
-  DETECTION_INTERVAL: 180,
+  DETECTION_INTERVAL: 100,
   FACEAPI_SCRIPT:
     "https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js",
   MODEL_URL:
@@ -189,7 +190,7 @@ async function runDetectionLoop() {
   if (detection) {
     confirmedFrames++;
     camDot.className = "dot found";
-    camStatusText.textContent = `Rostro detectado (${confirmedFrames}/${CONFIG.FRAMES_TO_CONFIRM})`;
+    camStatusText.textContent = `Rostro detectado (${confirmedFrames}/${CONFIG.FRAMES_TO_RECOGNIZE})`;
 
     const scale = {
       x: overlay.width / video.videoWidth,
@@ -205,7 +206,7 @@ async function runDetectionLoop() {
       b.height * scale.y,
     );
 
-    if (confirmedFrames >= CONFIG.FRAMES_TO_CONFIRM) {
+    if (confirmedFrames >= CONFIG.FRAMES_TO_RECOGNIZE) {
       detecting = false;
       await identifyAndMark();
       return;
@@ -244,15 +245,15 @@ async function identifyAndMark() {
       }
 
       camStatusText.textContent =
-        `${CONFIG.TEXTS.confirming} (${confirmedDetections}/${CONFIG.FRAMES_TO_CONFIRM})`;
+        `${CONFIG.TEXTS.confirming} (${confirmedDetections}/${CONFIG.DESCRIPTOR_FRAMES_TO_CONFIRM})`;
 
-      if (confirmedDetections >= CONFIG.FRAMES_TO_CONFIRM) break;
+      if (confirmedDetections >= CONFIG.DESCRIPTOR_FRAMES_TO_CONFIRM) break;
       if (attempt + 1 < CONFIG.DESCRIPTOR_MAX_ATTEMPTS) {
         await new Promise((resolve) => setTimeout(resolve, CONFIG.DETECTION_INTERVAL));
       }
     }
 
-    if (!descriptor || confirmedDetections < CONFIG.FRAMES_TO_CONFIRM) {
+    if (!descriptor || confirmedDetections < CONFIG.DESCRIPTOR_FRAMES_TO_CONFIRM) {
       camStatus.classList.remove("show");
       showResponse({ ok: false, message: CONFIG.TEXTS.noDescriptor });
       return;

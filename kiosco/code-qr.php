@@ -52,7 +52,7 @@
 
     <?php $active = 'qr'; include 'components/buttons.php'; ?>
 
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="./../scripts/vendor/jsQR.js"></script>
     <script src="./../scripts/qr.js"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>

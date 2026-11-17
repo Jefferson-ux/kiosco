@@ -32,7 +32,7 @@
 
 @media (max-width: 750px) {
     body:has(#formulario) .clock-time {
-        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-size: clamp(2.25rem, 7vw, 2.5rem);
     }
 
     body:has(#formulario) .clock-date {
@@ -42,7 +42,7 @@
 
     body:has(.cam-view) .clock-time,
     body:has(.qr-view) .clock-time {
-        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-size: clamp(2.25rem, 7vw, 2.5rem);
     }
 
     body:has(.cam-view) .clock-date,

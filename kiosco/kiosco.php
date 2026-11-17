@@ -7,9 +7,9 @@
     <title>Control de Asistencia</title>
     <meta name="theme-color" content="#0a0f1f">
     <meta name="description" content="Sistema de control de asistencia con reconocimiento facial">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../public/icon-192.png">
+    <link rel="apple-touch-icon" href="../public/icon-192.png">
     <link rel="stylesheet" href="./../styles/global.css">
     <link rel="stylesheet" href="./../styles/layout.css">
     <link rel="stylesheet" href="./../styles/clock.css">
@@ -19,7 +19,6 @@
     <link rel="stylesheet" href="./../styles/modal.css">
     <link rel="stylesheet" href="./../styles/button.css">
     <link rel="icon" href="../public/favicon.svg">
-    <link rel="manifest" href="../manifest.json">
 </head>
 <body>
 

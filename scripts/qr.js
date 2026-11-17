@@ -22,7 +22,7 @@ const CONFIG = {
     starting: "Abriendo cámara…",
     loading: "Registrando…",
     noCamera: "No se pudo acceder a la cámara. Revisa los permisos del navegador.",
-    noLib: "No se cargó el lector de QR. Revisa tu conexión y recarga con Ctrl+F5.",
+    noLib: "No se cargó el lector QR local. Recarga la página.",
     invalid: "El QR no tiene un código válido. Intenta con otro.",
     networkError: "No se pudo conectar con el servidor. Inténtalo de nuevo.",
     internalError: "Error interno de la página. Revisa la consola (F12).",
