@@ -62,6 +62,7 @@ function requestIdFor(code, type) {
 async function markAttendance(employeeCode, type) {
   let res;
   try {
+    const metadata = await window.getKioskAttendanceMetadata();
     res = await fetch(CONFIG.API_URL, {
       method: "POST",
       headers: {
@@ -72,6 +73,7 @@ async function markAttendance(employeeCode, type) {
         employee_code: employeeCode,
         type: type,
         request_id: requestIdFor(employeeCode, type),
+        ...metadata,
       }),
     });
   } catch {

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/attendance_metadata.php';
 
 session_start();
 
@@ -30,9 +31,11 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($input)) {
 
 $descriptor = $input['face_descriptor'] ?? null;
 $request_id = $input['request_id'] ?? null;
+$attendance_metadata = getKioskAttendanceMetadata($input);
 
 if (!is_string($request_id) || trim($request_id) === '' ||
-    !is_array($descriptor) || count($descriptor) !== 128) {
+    !is_array($descriptor) || count($descriptor) !== 128 ||
+    $attendance_metadata === null) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Parámetros incompletos o descriptor inválido"]);
     exit;
@@ -51,7 +54,7 @@ $external_api_url = API_BASE_URL . '/attendance/mark-by-face';
 $data = [
     "face_descriptor" => $descriptor,
     "request_id"      => $request_id,
-];
+] + $attendance_metadata;
 
 $ch = curl_init($external_api_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

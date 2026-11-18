@@ -53,6 +53,7 @@
     <?php $active = 'qr'; include 'components/buttons.php'; ?>
 
     <script src="./../scripts/vendor/jsQR.js"></script>
+    <script src="./../scripts/attendance-metadata.js?v=<?= filemtime(__DIR__ . '/../scripts/attendance-metadata.js') ?>"></script>
     <script src="./../scripts/qr.js"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>

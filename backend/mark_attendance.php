@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/attendance_metadata.php';
 
 session_start();
 
@@ -36,11 +37,13 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($input)) {
 $employee_code = $input['employee_code'] ?? null;
 $type = $input['type'] ?? null;
 $request_id = $input['request_id'] ?? null;
+$attendance_metadata = getKioskAttendanceMetadata($input);
 
 // Validar parámetros requeridos
 if (!is_string($employee_code) || trim($employee_code) === '' ||
     !is_string($request_id) || trim($request_id) === '' ||
-    ($type !== null && (!is_string($type) || trim($type) === ''))) {
+    ($type !== null && (!is_string($type) || trim($type) === '')) ||
+    $attendance_metadata === null) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Parámetros incompletos"]);
     exit;
@@ -53,8 +56,8 @@ $external_api_url = API_BASE_URL . '/attendance/mark';
 $data = [
     "employee_code" => $employee_code,
     "type" => $type,
-    "request_id" => $request_id
-];
+    "request_id" => $request_id,
+] + $attendance_metadata;
 
 // Configurar cURL para realizar la petición POST
 $ch = curl_init($external_api_url);

@@ -308,12 +308,14 @@ async function identifyAndMark() {
 async function markByFace(descriptor) {
   let res;
   try {
+    const metadata = await window.getKioskAttendanceMetadata();
     res = await fetch(CONFIG.API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         face_descriptor: descriptor,
         request_id: uuid(), // uno nuevo por cada captura
+        ...metadata,
       }),
     });
   } catch {

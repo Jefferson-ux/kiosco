@@ -58,6 +58,7 @@
     <?php $active = 'form';
     include 'components/buttons.php'; ?>
 
+    <script src="./../scripts/attendance-metadata.js?v=<?= filemtime(__DIR__ . '/../scripts/attendance-metadata.js') ?>"></script>
     <script src="./../scripts/mark.js"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>
