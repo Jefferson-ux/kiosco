@@ -91,16 +91,17 @@ async function startSession() {
       video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false,
     });
+    video.srcObject = stream;
+    await video.play();
   } catch (err) {
     console.error(err);
+    stopCamera();
     startBtn.disabled = false;
     startBtn.textContent = CONFIG.TEXTS.start;
     alert(CONFIG.TEXTS.noCamera);
     return;
   }
 
-  video.srcObject = stream;
-  await video.play();
   camPlaceholder.style.display = "none";
   video.style.display = "block";
   overlay.style.display = "block";
@@ -178,8 +179,18 @@ function stopCamera() {
 async function runDetectionLoop() {
   if (!detecting) return;
 
-  const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
-  const detection = await faceapi.detectSingleFace(video, options);
+  let detection;
+  try {
+    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
+    detection = await faceapi.detectSingleFace(video, options);
+  } catch (err) {
+    if (!detecting) return;
+    console.error(err);
+    showResponse({ ok: false, message: CONFIG.TEXTS.internalError });
+    stopCamera();
+    resetButton();
+    return;
+  }
   if (!detecting) return; // se canceló mientras detectaba
 
   const ctx = overlay.getContext("2d");

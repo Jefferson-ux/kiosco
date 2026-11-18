@@ -78,16 +78,16 @@ async function startScanner() {
       },
       audio: false,
     });
+    video.srcObject = stream;
+    await video.play();
   } catch (err) {
     console.error(err);
+    stopScanner();
     toggleBtn.disabled = false;
     toggleBtn.textContent = CONFIG.TEXTS.start;
     alert(CONFIG.TEXTS.noCamera);
     return;
   }
-
-  video.srcObject = stream;
-  await video.play();
 
   placeholder.style.display = "none";
   video.style.display = "block";
