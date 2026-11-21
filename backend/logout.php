@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/kiosk_storage.php';
 
 $returnTo = '../index.php';
 $referer = $_SERVER['HTTP_REFERER'] ?? '';
@@ -47,28 +49,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $token = $_SESSION["token"] ?? null;
 
 if ($token) {
-    $ch = curl_init(API_BASE_URL . '/logout');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Accept: application/json',
-        'Authorization: Bearer ' . $token,
-    ]);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+    $result = callKioskApi('POST', '/kiosk/disconnect', [], $token);
 
-    $response = curl_exec($ch);
-    $curlFail = curl_errno($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($curlFail || $response === false) {
+    if (!$result['connected']) {
         $_SESSION["error"] = "No se pudo conectar con el servidor";
         header("Location: " . $returnTo);
         exit;
     }
-
-    // 2xx = revocado, 401 = el token ya no existía. Otro código es un fallo real
+    $httpCode = $result['http_code'];
     $ok = ($httpCode >= 200 && $httpCode < 300) || $httpCode === 401;
     if (!$ok) {
         $_SESSION["error"] = "No se pudo cerrar la sesión en el servidor (HTTP $httpCode)";
@@ -77,13 +65,7 @@ if ($token) {
     }
 }
 
-// Cerrar la sesión local
-$_SESSION = [];
-if (ini_get("session.use_cookies")) {
-    $p = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-}
-session_destroy();
+clearKioskSession();
 
 header("Location: ../index.php");
 exit;

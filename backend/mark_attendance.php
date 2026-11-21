@@ -1,8 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/attendance_metadata.php';
-
-session_start();
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/kiosk_storage.php';
 
 // Configurar cabeceras para aceptar y devolver JSON
 header("Content-Type: application/json; charset=UTF-8");
@@ -37,7 +36,7 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($input)) {
 $employee_code = $input['employee_code'] ?? null;
 $type = $input['type'] ?? null;
 $request_id = $input['request_id'] ?? null;
-$attendance_metadata = getKioskAttendanceMetadata($input);
+$attendance_metadata = getKioskStoredAttendanceMetadata($_SESSION);
 
 // Validar parámetros requeridos
 if (!is_string($employee_code) || trim($employee_code) === '' ||
@@ -49,9 +48,6 @@ if (!is_string($employee_code) || trim($employee_code) === '' ||
     exit;
 }
 
-// URL de la API externa de destino
-$external_api_url = API_BASE_URL . '/attendance/mark';
-
 // Preparar los datos a enviar a la API
 $data = [
     "employee_code" => $employee_code,
@@ -59,39 +55,31 @@ $data = [
     "request_id" => $request_id,
 ] + $attendance_metadata;
 
-// Configurar cURL para realizar la petición POST
-$ch = curl_init($external_api_url);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
-curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "Content-Type: application/json",
-    "Accept: application/json",
-    "Authorization: Bearer " . $token
-]);
-
-// Ejecutar la petición
-$response = curl_exec($ch);
-$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$curl_error = curl_errno($ch);
-curl_close($ch);
+$result = callKioskApi('POST', '/attendance/mark', $data, $token);
 
 // Manejar errores de conexión cURL
-if ($curl_error || $response === false) {
+if (!$result['connected']) {
     http_response_code(502);
     echo json_encode(["success" => false, "message" => "Error de conexión con el servidor de la API"]);
     exit;
 }
 
-$apiResponse = json_decode($response);
-if (json_last_error() !== JSON_ERROR_NONE || !is_object($apiResponse)) {
+if ($result['http_code'] === 401) {
+    clearKioskSession();
+    session_start();
+    $_SESSION['error'] = 'Este kiosco fue desconectado. Ingresa un token nuevo';
+}
+
+$apiResponse = $result['body'];
+if (!is_array($apiResponse)) {
     http_response_code(502);
     echo json_encode(["success" => false, "message" => "Respuesta inválida del servidor de la API"]);
     exit;
 }
 
 // Retornar el código de estado y la respuesta obtenida de la API al cliente JavaScript
-http_response_code($http_code);
-echo $response;
+http_response_code($result['http_code']);
+if ($result['http_code'] === 401) {
+    $apiResponse['session_revoked'] = true;
+}
+echo json_encode($apiResponse);

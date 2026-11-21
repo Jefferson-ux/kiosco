@@ -275,6 +275,10 @@ async function identifyAndMark() {
     camStatusText.textContent = CONFIG.TEXTS.sending;
 
     const { res, body } = await markByFace(descriptor);
+    if (body?.session_revoked) {
+      window.location.replace("/index.php");
+      return;
+    }
     const employeeCode = findEmployeeCode(body);
     if (employeeCode !== null) {
       employeeCodeValue.textContent = employeeCode;
@@ -308,14 +312,12 @@ async function identifyAndMark() {
 async function markByFace(descriptor) {
   let res;
   try {
-    const metadata = await window.getKioskAttendanceMetadata();
     res = await fetch(CONFIG.API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         face_descriptor: descriptor,
         request_id: uuid(), // uno nuevo por cada captura
-        ...metadata,
       }),
     });
   } catch {

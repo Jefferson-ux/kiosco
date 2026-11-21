@@ -62,7 +62,6 @@ function requestIdFor(code, type) {
 async function markAttendance(employeeCode, type) {
   let res;
   try {
-    const metadata = await window.getKioskAttendanceMetadata();
     res = await fetch(CONFIG.API_URL, {
       method: "POST",
       headers: {
@@ -73,7 +72,6 @@ async function markAttendance(employeeCode, type) {
         employee_code: employeeCode,
         type: type,
         request_id: requestIdFor(employeeCode, type),
-        ...metadata,
       }),
     });
   } catch {
@@ -106,6 +104,11 @@ async function handleFormSubmit() {
   try {
     const { res, body } = await markAttendance(employeeCode, type);
     pending = null;
+
+    if (body?.session_revoked) {
+      window.location.replace("/index.php");
+      return;
+    }
 
     if (res.ok && body?.success) {
       showResponse({ ok: true, message: body.message, data: body.data, type });

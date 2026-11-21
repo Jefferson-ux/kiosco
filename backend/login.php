@@ -1,75 +1,70 @@
 <?php
     require_once __DIR__ . '/session.php';
     require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/api.php';
+    require_once __DIR__ . '/kiosk_storage.php';
 
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
         header("Location: ../index.php");
         exit;
     }
 
-    $email    = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $token = trim($_POST["token"] ?? "");
+    $latitude = $_POST["latitude"] ?? null;
+    $longitude = $_POST["longitude"] ?? null;
 
-    if ($email === "" || $password === "") {
-        $_SESSION["error"] = "Completa todos los campos";
+    if ($token === "") {
+        $_SESSION["error"] = "Ingresa el token del kiosco";
         header("Location: ../index.php");
         exit;
     }
 
-    // 1. Inicializar cURL
-    $url = API_BASE_URL . '/login';
+    $latitude = $latitude !== null && $latitude !== '' ? (float) $latitude : null;
+    $longitude = $longitude !== null && $longitude !== '' ? (float) $longitude : null;
+    $deviceIdentifier = getPersistedDeviceIdentifier();
 
-    $ch = curl_init($url);
+    $result = callKioskApi('POST', '/kiosk/connect', [
+        'device_identifier' => $deviceIdentifier,
+        'latitude' => $latitude,
+        'longitude' => $longitude,
+    ], $token);
 
-    $body = json_encode([
-        "email"    => $email,
-        "password" => $password
-    ]);
-
-    // 2. Configurar opciones
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'Accept: application/json'
-    ]);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-
-    // 3. Ejecutar la petición y obtener la respuesta
-    $response = curl_exec($ch);
-    $curlFail = curl_errno($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($curlFail || $response === false) {
+    if (!$result['connected']) {
         $_SESSION["error"] = "No se pudo conectar con el servidor";
         header("Location: ../index.php");
         exit;
     }
 
-    // 4. Convertir JSON a objeto de PHP
-    $data = json_decode($response);
-
-    if (json_last_error() !== JSON_ERROR_NONE || !is_object($data)) {
-        $_SESSION["error"] = "Respuesta inválida del servidor";
-        header("Location: ../index.php");
-        exit;
-    }
-
-    if ($httpCode >= 200 && $httpCode < 300 && !empty($data->success) && !empty($data->token)) {
+    $httpCode = $result['http_code'];
+    if ($httpCode >= 200 && $httpCode < 300) {
         session_regenerate_id(true);
-        $_SESSION["token"] = $data->token;
-        $_SESSION["user"]  = $data->user;
+        $kiosk = $result['body']['data'] ?? null;
+        $_SESSION["token"] = $token;
+        $_SESSION["device_identifier"] = $deviceIdentifier;
+        $_SESSION["latitude"] = $latitude;
+        $_SESSION["longitude"] = $longitude;
+        $_SESSION["kiosk"] = $kiosk;
+
+        saveKioskSession([
+            'token' => $token,
+            'device_identifier' => $deviceIdentifier,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'kiosk' => $kiosk,
+        ]);
         header("Location: ../kiosco/kiosco.php");
         exit;
     }
-
-    if ($httpCode === 401 || $httpCode === 422) {
-        $_SESSION["error"] = "Correo o contraseña incorrectos";
+    if ($httpCode === 401) {
+        $_SESSION["error"] = "Token inválido o revocado";
+    } elseif ($httpCode === 409) {
+        $_SESSION["error"] = "Este token ya está en uso en otro equipo; pide al administrador que desconecte el kiosco o regenere el token";
+    } elseif ($httpCode === 422) {
+        $_SESSION["error"] = "Datos de conexión inválidos";
+    } elseif ($httpCode === 403) {
+        $_SESSION["error"] = "El token no pertenece a un kiosco";
     } else {
-        $_SESSION["error"] = "No se pudo iniciar sesión. Inténtalo de nuevo";
+        $_SESSION["error"] = "No se pudo iniciar sesión";
     }
     header("Location: ../index.php");
     exit;

@@ -1,5 +1,14 @@
 <?php
     require_once __DIR__ . '/backend/session.php';
+    if (
+        is_string($_SESSION['token'] ?? null)
+        && str_starts_with($_SESSION['token'], 'kiosk_')
+        && is_string($_SESSION['device_identifier'] ?? null)
+        && $_SESSION['device_identifier'] !== ''
+    ) {
+        header('Location: kiosco/kiosco.php');
+        exit;
+    }
     $error = $_SESSION["error"] ?? null;
     unset($_SESSION["error"]); // se borra para que salga solo una vez
 ?>
@@ -16,8 +25,8 @@
 </head>
 <body class="auth-page">
     <form class="auth-form" action="backend/login.php" method="POST">
-        <h1>Iniciar Sesión</h1>
-        <p class="auth-subtitle">Ingresa tus credenciales para continuar</p>
+        <h1>Conectar kiosco</h1>
+        <p class="auth-subtitle">Ingresa el token generado en el panel</p>
         <?php if ($error): ?>
             <div class="auth-error" role="alert">
                 <?= htmlspecialchars($error) ?>
@@ -25,17 +34,16 @@
         <?php endif; ?>
 
         <div class="auth-field">
-            <label for="email">Correo Electrónico</label>
-            <input id="email" name="email" type="email" placeholder="correo@ejemplo.com" required>
+            <label for="token">Token del kiosco</label>
+            <input id="token" name="token" type="password" placeholder="token" autocomplete="off" required>
         </div>
 
-        <div class="auth-field">
-            <label for="password">Contraseña</label>
-            <input id="password" name="password" type="password" placeholder="••••••••" required>
-        </div>
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
 
         <input type="submit" value="Entrar">
     </form>
+    <script src="/scripts/kiosk-login.js"></script>
     <script src="/scripts/pwa/register.js"></script>
 </body>
 </html>

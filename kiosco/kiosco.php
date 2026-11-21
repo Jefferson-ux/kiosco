@@ -62,10 +62,10 @@
 
     <?php $active = 'cam'; include 'components/buttons.php'; ?>
 
-    <script src="./../scripts/attendance-metadata.js?v=<?= filemtime(__DIR__ . '/../scripts/attendance-metadata.js') ?>"></script>
     <script src="./../scripts/face.js?v=<?= filemtime(__DIR__ . '/../scripts/face.js') ?>"></script>
     <script src="./../scripts/clock.js"></script>
     <script src="./../scripts/response.js"></script>
     <script src="../scripts/pwa/register.js"></script>
+    <script src="../scripts/kiosk-session.js"></script>
 </body>
 </html>

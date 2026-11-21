@@ -18,8 +18,8 @@ unset($_SESSION['error']);
     <form method="post" action="../backend/logout.php">
         <input type="hidden" name="return_to"
             value="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : ''), ENT_QUOTES, 'UTF-8') ?>">
-        <h2 id="logout-modal-title">¿Deseas cerrar sesión?</h2>
-        <p>Confirma si quieres salir de tu cuenta.</p>
+        <h2 id="logout-modal-title">¿Deseas desconectar el kiosco?</h2>
+        <p>Confirma si quieres desconectar este kiosco y revocar su token.</p>
         <div class="modal_actions">
             <button type="button" class="modal_btn" id="logout-cancel">Cancelar</button>
             <button type="submit" class="modal_btn modal_btn--yes">Sí, salir</button>
