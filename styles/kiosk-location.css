@@ -1,0 +1,42 @@
+/* Contenedor base del mensaje de estado de geolocalización */
+.kiosk-location-status {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+/* Ocultar cuando está vacío */
+.kiosk-location-status:empty {
+  display: none;
+}
+
+/* Estado informativo / en progreso (azul / índigo translúcido) */
+.kiosk-location-status--info {
+  background-color: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+/* Estado correcto / ubicación concedida (esmeralda translúcido) */
+.kiosk-location-status--success {
+  background-color: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+
+/* Estado de error / permiso denegado o fallo (rojo coral translúcido) */
+.kiosk-location-status--error {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}

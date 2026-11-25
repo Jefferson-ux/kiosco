@@ -20,7 +20,6 @@
 <body>
 
     <main class="stage">
-        <?php include 'components/exit-button.php'; ?>
         <form id="formulario" class="panel" autocomplete="off">
             <div class="panel-view form-view">
                 <div class="form-head">
