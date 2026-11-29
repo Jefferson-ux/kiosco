@@ -1,14 +1,5 @@
 <?php
 require_once __DIR__ . '/backend/session.php';
-if (
-    is_string($_SESSION['token'] ?? null)
-    && str_starts_with($_SESSION['token'], 'kiosk_')
-    && is_string($_SESSION['device_identifier'] ?? null)
-    && $_SESSION['device_identifier'] !== ''
-) {
-    header('Location: kiosco/kiosco.php');
-    exit;
-}
 $error = $_SESSION["error"] ?? null;
 unset($_SESSION["error"]); // se borra para que salga solo una vez
 ?>
