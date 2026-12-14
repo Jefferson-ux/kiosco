@@ -2,39 +2,13 @@
 
 require_once __DIR__ . '/session.php';
 
-function getKioskDataDirectory(): string
+function normalizeDeviceIdentifier(?string $identifier): ?string
 {
-    $directory = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.kiosk-data';
-    if (!is_dir($directory)) {
-        if (!mkdir($directory, 0700, true) && !is_dir($directory)) {
-            throw new RuntimeException('No se pudo crear el directorio privado del kiosco.');
-        }
+    $identifier = trim((string) $identifier);
+    if ($identifier === '' || !preg_match('/^[A-Za-z0-9_-]{8,128}$/', $identifier)) {
+        return null;
     }
 
-    $htaccess = $directory . DIRECTORY_SEPARATOR . '.htaccess';
-    if (!is_file($htaccess)) {
-        if (file_put_contents($htaccess, "Require all denied\n", LOCK_EX) === false) {
-            throw new RuntimeException('No se pudo proteger el directorio privado del kiosco.');
-        }
-    }
-
-    return $directory;
-}
-
-function getPersistedDeviceIdentifier(): string
-{
-    $file = getKioskDataDirectory() . DIRECTORY_SEPARATOR . 'device_id';
-    if (is_file($file)) {
-        $identifier = trim((string) file_get_contents($file));
-        if ($identifier !== '') {
-            return $identifier;
-        }
-    }
-
-    $identifier = bin2hex(random_bytes(16));
-    if (file_put_contents($file, $identifier, LOCK_EX) === false) {
-        throw new RuntimeException('No se pudo guardar el identificador de este kiosco.');
-    }
     return $identifier;
 }
 
@@ -62,25 +36,10 @@ function getKioskStoredAttendanceMetadata(array $session): ?array
     return $metadata;
 }
 
-function saveKioskSession(array $session): void
-{
-    $file = getKioskDataDirectory() . DIRECTORY_SEPARATOR . 'kiosk_session.json';
-    if (file_put_contents($file, json_encode($session, JSON_UNESCAPED_SLASHES), LOCK_EX) === false) {
-        throw new RuntimeException('No se pudo guardar la sesión persistente del kiosco.');
-    }
-}
-
 function clearKioskSession(): void
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
-    }
-
-    $file = getKioskDataDirectory() . DIRECTORY_SEPARATOR . 'kiosk_session.json';
-    if (is_file($file)) {
-        if (!unlink($file)) {
-            throw new RuntimeException('No se pudo borrar el archivo de sesión del kiosco.');
-        }
     }
 
     $_SESSION = [];
@@ -88,7 +47,5 @@ function clearKioskSession(): void
         $params = session_get_cookie_params();
         setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
     }
-    if (!session_destroy()) {
-        throw new RuntimeException('No se pudo cerrar la sesión PHP del kiosco.');
-    }
+    session_destroy();
 }

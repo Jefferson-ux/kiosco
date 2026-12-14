@@ -20,7 +20,7 @@ unset($_SESSION["error"]); // se borra para que salga solo una vez
 <body class="auth-page">
     <form class="auth-form" action="backend/login.php" method="POST">
         <h1>Conectar kiosco</h1>
-        <p class="auth-subtitle">Ingresa el token generado en el panel</p>
+        <p class="auth-subtitle">Ingresa el PIN de acceso generado en el panel</p>
         <?php if ($error): ?>
             <div class="auth-error" role="alert">
                 <?= htmlspecialchars($error) ?>
@@ -28,10 +28,12 @@ unset($_SESSION["error"]); // se borra para que salga solo una vez
         <?php endif; ?>
 
         <div class="auth-field">
-            <label for="token">Token del kiosco</label>
-            <input id="token" name="token" type="password" placeholder="token" autocomplete="off" required>
+            <label for="pin">PIN de acceso</label>
+            <input id="pin" name="pin" type="text" placeholder="00000000" inputmode="numeric"
+                pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required>
         </div>
 
+        <input type="hidden" name="device_identifier" id="device_identifier">
         <input type="hidden" name="latitude" id="latitude">
         <input type="hidden" name="longitude" id="longitude">
 

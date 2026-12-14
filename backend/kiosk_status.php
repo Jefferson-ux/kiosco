@@ -30,7 +30,7 @@ if (!$result['connected']) {
 if ($result['http_code'] === 401 || $result['http_code'] === 409) {
     clearKioskSession();
     session_start();
-    $_SESSION['error'] = 'Este kiosco fue desconectado. Ingresa un token nuevo';
+    $_SESSION['error'] = 'Este kiosco fue desconectado. Ingresa un PIN nuevo';
     http_response_code($result['http_code']);
     echo json_encode(['success' => false, 'session_revoked' => true]);
     exit;
@@ -39,13 +39,6 @@ if ($result['http_code'] === 401 || $result['http_code'] === 409) {
 if ($result['http_code'] === 200) {
     $kiosk = $result['body']['data'] ?? null;
     $_SESSION['kiosk'] = $kiosk;
-    saveKioskSession([
-        'token' => $_SESSION['token'],
-        'device_identifier' => $_SESSION['device_identifier'] ?? null,
-        'latitude' => $_SESSION['latitude'] ?? null,
-        'longitude' => $_SESSION['longitude'] ?? null,
-        'kiosk' => $kiosk,
-    ]);
     echo json_encode(['success' => true, 'session_revoked' => false, 'data' => $kiosk]);
     exit;
 }

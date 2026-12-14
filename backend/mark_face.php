@@ -63,7 +63,7 @@ if (!$result['connected']) {
 if ($result['http_code'] === 401) {
     clearKioskSession();
     session_start();
-    $_SESSION['error'] = 'Este kiosco fue desconectado. Ingresa un token nuevo';
+    $_SESSION['error'] = 'Este kiosco fue desconectado. Ingresa un PIN nuevo';
 }
 
 $apiResponse = $result['body'];

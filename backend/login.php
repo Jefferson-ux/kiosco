@@ -9,25 +9,28 @@
         exit;
     }
 
-    $token = trim($_POST["token"] ?? "");
+    $pin = trim($_POST["pin"] ?? "");
     $latitude = $_POST["latitude"] ?? null;
     $longitude = $_POST["longitude"] ?? null;
 
-    if ($token === "") {
-        $_SESSION["error"] = "Ingresa el token del kiosco";
+    if (!preg_match('/^\d{8}$/', $pin)) {
+        $_SESSION["error"] = "Ingresa el PIN de 8 dígitos generado en el panel";
         header("Location: ../index.php");
         exit;
     }
 
     $latitude = $latitude !== null && $latitude !== '' ? (float) $latitude : null;
     $longitude = $longitude !== null && $longitude !== '' ? (float) $longitude : null;
-    $deviceIdentifier = getPersistedDeviceIdentifier();
+    $deviceIdentifier = normalizeDeviceIdentifier($_POST["device_identifier"] ?? null)
+        ?? bin2hex(random_bytes(16));
 
-    $result = callKioskApi('POST', '/kiosk/connect', [
+    // El PIN se canjea por un token; el token nunca se muestra en el panel.
+    $result = callKioskApi('POST', '/kiosk/pair', [
+        'pin' => $pin,
         'device_identifier' => $deviceIdentifier,
         'latitude' => $latitude,
         'longitude' => $longitude,
-    ], $token);
+    ]);
 
     if (!$result['connected']) {
         $_SESSION["error"] = "No se pudo conectar con el servidor";
@@ -37,32 +40,31 @@
 
     $httpCode = $result['http_code'];
     if ($httpCode >= 200 && $httpCode < 300) {
+        $token = $result['body']['data']['token'] ?? null;
+        $kiosk = $result['body']['data']['device'] ?? null;
+
+        if (!is_string($token) || $token === '') {
+            $_SESSION["error"] = "El servidor no devolvió un token válido";
+            header("Location: ../index.php");
+            exit;
+        }
+
         session_regenerate_id(true);
-        $kiosk = $result['body']['data'] ?? null;
         $_SESSION["token"] = $token;
         $_SESSION["device_identifier"] = $deviceIdentifier;
         $_SESSION["latitude"] = $latitude;
         $_SESSION["longitude"] = $longitude;
         $_SESSION["kiosk"] = $kiosk;
 
-        saveKioskSession([
-            'token' => $token,
-            'device_identifier' => $deviceIdentifier,
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'kiosk' => $kiosk,
-        ]);
         header("Location: ../kiosco/kiosco.php");
         exit;
     }
-    if ($httpCode === 401) {
-        $_SESSION["error"] = "Token inválido o revocado";
+    if ($httpCode === 422) {
+        $_SESSION["error"] = "PIN inválido o expirado. Pide uno nuevo al administrador";
     } elseif ($httpCode === 409) {
-        $_SESSION["error"] = "Este token ya está en uso en otro equipo; pide al administrador que desconecte el kiosco o regenere el token";
-    } elseif ($httpCode === 422) {
-        $_SESSION["error"] = "Datos de conexión inválidos";
-    } elseif ($httpCode === 403) {
-        $_SESSION["error"] = "El token no pertenece a un kiosco";
+        $_SESSION["error"] = "Este kiosco ya está conectado con otro equipo; pide al administrador que reinicie el acceso";
+    } elseif ($httpCode === 429) {
+        $_SESSION["error"] = "Demasiados intentos. Espera un minuto e inténtalo de nuevo";
     } else {
         $_SESSION["error"] = "No se pudo iniciar sesión";
     }

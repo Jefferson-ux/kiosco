@@ -8,7 +8,47 @@
 
   const latitude = document.getElementById("latitude");
   const longitude = document.getElementById("longitude");
+  const deviceField = document.getElementById("device_identifier");
   const button = form.querySelector('[type="submit"]');
+
+  // Identificador persistente de ESTE dispositivo (no del servidor).
+  const DEVICE_ID_KEY = "kiosk_device_id";
+  const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
+
+  function generateDeviceId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    const bytes = new Uint8Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i += 1) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id || !DEVICE_ID_PATTERN.test(id)) {
+        id = generateDeviceId();
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch {
+      return generateDeviceId();
+    }
+  }
+
+  function syncDeviceId() {
+    if (!deviceField) return;
+    deviceField.value = getDeviceId();
+  }
+
+  syncDeviceId();
 
   const status = document.createElement("p");
   status.className = "kiosk-location-status kiosk-location-status--info";
@@ -62,15 +102,21 @@
   }
 
   form.addEventListener("submit", (event) => {
-    // Si ya hay coordenadas, el envío sigue normal
-    if (latitude.value && longitude.value) return;
-
+    // Se controla el envío para desactivar el botón antes de navegar.
     event.preventDefault();
+
+    syncDeviceId();
+    setBusy(true);
+
+    // Si ya hay coordenadas, se envía de inmediato.
+    if (latitude.value && longitude.value) {
+      form.submit();
+      return;
+    }
 
     if (!window.isSecureContext) return fail("insecure");
     if (!navigator.geolocation) return fail("unsupported");
 
-    setBusy(true);
     show("Obteniendo la ubicación… si aparece un aviso del navegador, acéptalo.", "info");
 
     navigator.geolocation.getCurrentPosition(
